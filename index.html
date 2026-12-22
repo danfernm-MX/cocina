@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cocina">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0c181b" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="icono-192.png">
+<title>Cocina Yucatán</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#14262b;--sua:#53686e;--lin:#d5dfe1;--cam:#eff4f5;--cen:#075e6b;--cenT:#fff;--ver:#17713a;--ama:#f2c230;--amaT:#2b2200;--roj:#b3261e;--barra:#0a7f8f}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c181b;--ink:#e9f1f2;--sua:#a3b6ba;--lin:#2a3d42;--cam:#16272b;--cen:#0a4a55;--cenT:#eefafb;--ver:#1d7a42;--ama:#e3b52c;--amaT:#231b00;--roj:#c23a31;--barra:#46b3c1}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Roboto,"Segoe UI",sans-serif;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 16px 32px}
+h1{font-size:28px;line-height:1.1;margin:20px 0 12px;font-weight:700}
+h2{font-size:19px;line-height:1.2;margin:28px 0 8px;font-weight:700}
+p{margin:6px 0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;background:var(--cam);padding:8px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--barra);outline-offset:1px}
+.pri{background:var(--cen);color:var(--cenT);font-weight:600}
+.liso{background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding-inline:6px}
+input,select{width:100%;min-height:46px;border:1px solid var(--sua);border-radius:10px;background:var(--bg);padding:8px 12px}
+label{display:block;font-size:14px;color:var(--sua);margin:12px 0 4px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--lin);background:var(--bg)}
+nav button{background:none;border-radius:0;min-height:58px;padding:6px 2px;font-size:13px;color:var(--sua);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px var(--barra)}
+.luz{margin:0 -16px;padding:18px 16px 16px;background:var(--cen);color:var(--cenT)}
+.luz h1{margin:0 0 4px}
+.luz.VERDE{background:var(--ver);color:#fff}.luz.AMARILLO{background:var(--ama);color:var(--amaT)}.luz.ROJO{background:var(--roj);color:#fff}
+.luz p{margin:2px 0}
+.chip{display:inline-block;flex:none;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700;white-space:nowrap}
+.chip.VERDE{background:var(--ver);color:#fff}.chip.AMARILLO{background:var(--ama);color:var(--amaT)}.chip.ROJO{background:var(--roj);color:#fff}
+.nut{display:grid;grid-template-columns:92px 1fr 82px;gap:10px;align-items:center;margin:9px 0;font-size:15px}
+.nut b{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.pista{height:12px;border-radius:6px;background:var(--lin);overflow:hidden;display:flex}
+.pista i{display:block;height:100%;background:var(--barra);flex:none}
+.pista i.antes{background:var(--sua)}.pista i.pasa{background:var(--roj)}.pista i.casi{background:var(--ama)}
+.nota{font-size:14px;color:var(--sua)}
+.ali{border-left:0;background:var(--cam);border-radius:10px;padding:10px 14px;margin:10px 0}
+.ali p{margin:6px 0}
+.fila{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--lin);padding:8px 0}
+.fila>div:first-child{flex:1}
+.fila .g{width:74px;text-align:right;padding:6px 8px}
+.fila .q{min-width:44px;padding:8px}
+.ing{flex-wrap:wrap}.ing>div:first-child{flex:1 1 200px}.ing .x{margin-left:auto}@media(max-width:560px){.ing>div:first-child{flex-basis:100%}}
+.per{display:flex;align-items:center;gap:8px}.per label{margin:0}.per select{width:76px}
+.item{display:block;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--lin);padding:12px 0}
+.item span.t{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;font-weight:600}
+.item small{display:block;color:var(--sua);font-size:14px;margin-top:2px}
+.filtros{display:flex;gap:8px;overflow-x:auto;margin:10px -16px;padding:0 16px 4px}
+.filtros::-webkit-scrollbar{display:none}.filtros button{flex:none}.filtros button[aria-pressed=true]{background:var(--cen);color:var(--cenT);font-weight:600}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.acc .pri{flex:1 1 180px}
+ol{padding-left:24px;margin:8px 0}ol li{margin:10px 0;font-size:18px;line-height:1.4}
+ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.dia{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 6px}
+.dia h1{margin:0;text-align:center;font-size:24px}
+.fila .com{flex:1;text-align:left;background:none;padding:4px 0;border-radius:0}.com small{display:block;color:var(--sua);font-size:14px}
+.marca{display:flex;gap:12px;align-items:center;margin:0;padding:8px 0;min-height:48px;border-bottom:1px solid var(--lin);font-size:16px;color:var(--ink)}
+.marca input{width:24px;height:24px;min-height:0;flex:none;margin:0;accent-color:var(--barra)}.marca span{flex:1}.marca b{text-align:right;font-weight:600;max-width:45%}
+.marca:has(:checked) span,.marca:has(:checked) b{text-decoration:line-through;color:var(--sua)}
+.dos .per,.dos select{margin:0}
+.vez{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;border-bottom:1px solid var(--lin);padding:8px 0}.vez .com{flex:1 1 150px;text-align:left;background:none;padding:4px 0;border-radius:0;font-weight:600}.vez .com small{font-weight:400}
+.paso{display:flex;align-items:center;gap:4px;margin-left:auto}.paso b{min-width:26px;text-align:center;font-variant-numeric:tabular-nums}.paso .q{min-width:44px;font-size:20px;padding:4px}
+button:disabled{opacity:.4}
+.fijo{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-bottom:1px solid var(--lin);margin:0 -16px;padding:8px 16px}
+#aviso{z-index:2;position:fixed;left:16px;right:16px;bottom:74px;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#aviso[hidden]{display:none}#aviso button{background:none;color:inherit;font-weight:700;text-decoration:underline}
+body{font-family:-apple-system,Roboto,"Segoe UI",sans-serif;padding-top:env(safe-area-inset-top);-webkit-text-size-adjust:100%}
+nav{padding-bottom:env(safe-area-inset-bottom)}
+#aviso{bottom:calc(74px + env(safe-area-inset-bottom))}
+#atras{padding:4px 10px 0}#atras[hidden],#instalar[hidden]{display:none}#atras button{background:none;font-weight:600;padding:8px 6px}
+#instalar{background:var(--cam);padding:10px 16px;font-size:15px}
+</style>
+</head>
+<body>
+<div id="instalar" hidden><b>Primero inst&aacute;lala:</b> toca Compartir y luego &laquo;Agregar a inicio&raquo;. Despu&eacute;s &aacute;brela desde el icono; lo que guardes aqu&iacute; no pasa a la app.</div>
+<div id="atras" hidden><button>&lsaquo; Atr&aacute;s</button></div>
+<main id="vista"></main>
+<div id="aviso" role="status" hidden></div>
+<nav id="menu" aria-label="Secciones">
+<button data-ir="cocinar"><svg viewBox="0 0 24 24"><path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM2 10h20M9 3v3M15 3v3"/></svg>Cocinar</button>
+<button data-ir="recetas"><svg viewBox="0 0 24 24"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 8h6M9 12h6"/></svg>Recetas</button>
+<button data-ir="plan"><svg viewBox="0 0 24 24"><path d="M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01"/></svg>Plan</button>
+<button data-ir="dia"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Mi día</button>
+<button data-ir="alimentos"><svg viewBox="0 0 24 24"><path d="M12 8c-5-4-9 0-8 5 1 4 4 8 8 7 4 1 7-3 8-7 1-5-3-9-8-5zM12 8c0-3 1-5 4-5"/></svg>Alimentos</button>
+</nav>
+<script src="datos.js"></script>
+<script src="motor.js"></script>
+<script src="compras.js"></script>
+<script src="app.js"></script>
+<script src="web.js"></script>
+<script src="evitar.js"></script>
+<script src="plan.js"></script>
+</body>
+</html>
