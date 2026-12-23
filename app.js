@@ -137,9 +137,13 @@ function comer(n, ings) {
 }
 
 // ---- Buscador de alimentos
+// Acepta plurales y otros nombres: «semillas», «nueces», «yogurt», «jitomate»
+const OTRO_NOMBRE = { yogurt: 'yogur', yoghurt: 'yogur', jitomate: 'tomate', blueberry: 'azul', blueberries: 'azul', stevia: 'estevia', mani: 'cacahuate', albaricoque: 'chabacano', deslactosado: 'deslactosad', deslactosada: 'deslactosad', arandanos: 'arandano', especia: 'condimento', especias: 'condimento' };
+const terminos = q => plano(q).split(/\s+/).filter(Boolean).filter((w, i, a) => a.length === 1 || !['de', 'la', 'el', 'con', 'y'].includes(w)).map(w => OTRO_NOMBRE[w] || w);
+const contiene = (texto, w) => { const t = plano(texto); return t.includes(w) || t.includes(raiz(w)); };
 function listaA(q, cat, limite = 60) {
-  const p = plano(q).split(/\s+/).filter(Boolean);
-  const r = alimentos().filter(a => (!cat || a.c === cat) && p.every(w => plano(a.n + ' ' + a.c).includes(w)));
+  const p = terminos(q);
+  const r = alimentos().filter(a => (!cat || a.c === cat) && p.every(w => contiene(a.n + ' ' + a.c, w)));
   if (p.length) r.sort((a, b) => plano(b.n).startsWith(p[0]) - plano(a.n).startsWith(p[0]));
   return { r: r.slice(0, limite), n: r.length };
 }
@@ -156,7 +160,7 @@ function buscador(alElegir) {
   $('#cats').onclick = e => { const b = e.target.closest('button'); if (b) { cat = b.dataset.c; const x = $('#cats').scrollLeft; pinta(); $('#cats').scrollLeft = x; } };
   $('#res').onclick = e => { const b = e.target.closest('[data-a]'); if (b) alElegir(b.dataset.a); };
 }
-const htmlBuscador = `<input id="q" type="search" placeholder="Buscar: tilapia, chayote, sal" aria-label="Buscar alimento"><div class="filtros" id="cats"></div><div id="res"></div>`;
+const htmlBuscador = `<input id="q" type="search" placeholder="Buscar: leche light, semillas" aria-label="Buscar alimento"><div class="filtros" id="cats"></div><div id="res"></div>`;
 function verAgregar() {
   limpiar(); vista.innerHTML = `<h1>Agregar ingrediente</h1>${htmlBuscador}<div class="acc"><button id="nuevo">Agregar un producto por su etiqueta</button></div>`;
   buscador(n => { const a = buscarA(n), ya = E.plato.i.find(x => x[0] === n); if (ya) ya[1] += a.g; else E.plato.i.push([n, a.g]); guardar('plato'); history.back(); aviso(`${n}: ${num(a.g, 1)} g`); });
@@ -213,10 +217,10 @@ function verRecetas() {
   limpiar();
   vista.innerHTML = `<h1>Recetas</h1><input id="q" type="search" placeholder="Buscar: pollo, lentejas, rápido" aria-label="Buscar receta o ingrediente" value="${esc(filtro.q)}"><div class="filtros" id="f"></div><p class="nota" id="cuenta"></p><div id="res"></div><div class="acc"><button id="noP">No puedo comer</button></div>`; $('#noP').onclick = () => ir('evitar');
   const pinta = () => {
-    const op = [['m', 'Desayuno'], ['m', 'Comida'], ['m', 'Cena'], ['m', 'Colación'], ['min', 15, 'Hasta 15 min'], ['min', 25, 'Hasta 25 min'], ['t', 'Cardioprotectora', 'Cardioprotectoras'], ['t', 'Tradicional', 'Tradicionales'], ...(E.misRecetas.length ? [['t', 'Mis recetas']] : [])];
+    const op = [['m', 'Desayuno'], ['m', 'Comida'], ['m', 'Cena'], ['m', 'Colación'], ['min', 15, 'Hasta 15 min'], ['min', 25, 'Hasta 25 min'], ['t', 'Cardioprotectora', 'Cardioprotectoras'], ['t', 'Familiar', 'Familiares'], ['t', 'Tradicional', 'Tradicionales'], ...(E.misRecetas.length ? [['t', 'Mis recetas']] : [])];
     $('#f').innerHTML = op.map(([k, v, t], i) => `<button data-i="${i}" aria-pressed="${filtro[k] === v}">${t || v}</button>`).join('');
-    const p = plano(filtro.q).split(/\s+/).filter(Boolean);
-    const ocultas = recetas().length - recetasOk().length, r = recetasOk().filter(x => (filtro.t ? x.t === filtro.t : x.t !== 'Tradicional' || p.length) && (!filtro.m || x.m === filtro.m) && (!filtro.min || (x.min && x.min <= filtro.min)) && p.every(w => plano(x.n + ' ' + x.t + ' ' + (x.m || '') + ' ' + (x.min <= 15 ? 'rapido ' : '') + x.i.map(y => y[0]).join(' ')).includes(w)));
+    const p = terminos(filtro.q);
+    const ocultas = recetas().length - recetasOk().length, r = recetasOk().filter(x => (filtro.t ? x.t === filtro.t : x.t !== 'Tradicional' || p.length) && (!filtro.m || x.m === filtro.m) && (!filtro.min || (x.min && x.min <= filtro.min)) && p.every(w => contiene(x.n + ' ' + x.t + ' ' + (x.m || '') + ' ' + (x.min <= 15 ? 'rapido ' : '') + x.i.map(y => y[0]).join(' '), w)));
     $('#cuenta').textContent = (r.length === 1 ? '1 receta' : r.length + ' recetas') + (ocultas ? `. ${ocultas === 1 ? 'Hay 1 oculta' : `Hay ${ocultas} ocultas`} por lo que no puedes comer.` : ''); $('#res').innerHTML = r.map(filaReceta).join('') || '<p>Ninguna receta coincide. Quita algún filtro.</p>'; enlazarRecetas();
     $('#f').onclick = e => { const b = e.target.closest('button'); if (!b) return; const [k, v] = op[b.dataset.i]; filtro[k] = filtro[k] === v ? (k === 'min' ? 0 : '') : v; const x = $('#f').scrollLeft; pinta(); $('#f').scrollLeft = x; };
   };
@@ -267,7 +271,7 @@ function verAjustes() {
   <label for="as">Grasa saturada (% de la energía)</label><select id="as">${[5, 6, 7, 10].map(x => `<option value="${x}" ${x === a.pctSat ? 'selected' : ''}>${x} %${x === 6 ? ', para bajar el colesterol' : x === 7 ? ', general' : ''}</option>`).join('')}</select>
   <label for="an">Sodio al día</label><select id="an">${[1500, 2000, 2300].map(x => `<option value="${x}" ${x === a.sodio ? 'selected' : ''}>${num(x)} mg${x === 1500 ? ', para presión alta' : ''}</option>`).join('')}</select>
   <div class="acc"><button class="pri" id="ok">Guardar límites</button><button id="orig">Volver a los originales</button></div>
-  <h2>Acerca de los datos</h2><p>Los valores vienen de USDA FoodData Central (SR Legacy). Algunos alimentos locales son estimados y cada ficha lo indica. Las cantidades de las recetas son aproximadas.</p><p>Esta app compara alimentos; no da diagnósticos. Lo que registras no se env&iacute;a a ning&uacute;n servidor: se queda en este teléfono. Si borras el icono de la app, se borra tu historial.</p>`;
+  <h2>Acerca de los datos</h2><p>Los valores vienen de USDA FoodData Central (SR Legacy). Algunos alimentos locales son estimados y otros vienen de su etiqueta; cada ficha lo indica. Las cantidades de las recetas son aproximadas.</p><p>Esta app compara alimentos; no da diagnósticos. Lo que registras no se env&iacute;a a ning&uacute;n servidor: se queda en este teléfono. Si borras el icono de la app, se borra tu historial.</p>`;
   $('#ok').onclick = () => { const k = leerNum($('#ak').value); if (k < 1000 || k > 5000) return aviso('La energía debe estar entre 1,000 y 5,000 kcal.'); E.ajuste = { kcal: k, pctSat: +$('#as').value, sodio: +$('#an').value }; if (guardar('ajuste')) { ir('dia'); aviso('Límites guardados'); } };
   $('#orig').onclick = () => { E.ajuste = { ...AJUSTE_BASE }; guardar('ajuste'); verAjustes(); aviso('Límites originales'); };
 }

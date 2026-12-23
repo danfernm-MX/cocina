@@ -3,20 +3,24 @@
 // Palabras que abarcan varios alimentos (ya en singular y sin acentos)
 const GRUPO = {
   cerdo: ['cerdo', 'puerco', 'cochinita', 'longaniza', 'chorizo', 'tocino', 'jamon', 'mortadela', 'salchicha', 'manteca'],
-  marisco: ['camaron', 'pulpo', 'calamar', 'jaiba', 'caracol', 'marisco'],
-  pescado: ['pescado', 'tilapia', 'salmon', 'mero', 'huachinango', 'pargo', 'robalo', 'lisa', 'sierra', 'cazon', 'bacalao', 'trucha', 'atun', 'sardina'],
-  lacteo: ['lacteo', 'leche', 'queso', 'yogur', 'requeson', 'mantequilla', 'panela', 'cottage', 'helado', 'flan'],
+  marisco: ['camaron', 'pulpo', 'calamar', 'jaiba', 'caracol', 'marisco', 'ostion', 'almeja', 'mejillon', 'langosta', 'surimi'],
+  pescado: ['pescado', 'tilapia', 'salmon', 'mero', 'huachinango', 'pargo', 'robalo', 'lisa', 'sierra', 'cazon', 'bacalao', 'trucha', 'atun', 'sardina', 'lenguado', 'surimi'],
+  lacteo: ['lacteo', 'leche', 'queso', 'yogur', 'requeson', 'mantequilla', 'panela', 'cottage', 'helado', 'flan', 'kefir', 'ricotta', 'mozzarella', 'parmesano', 'cajeta', 'ranch', 'avellana con cacao'],
   huevo: ['huevo', 'clara', 'omelet', 'omelette', 'mayonesa', 'flan'],
-  'fruto seco': ['nuez', 'almendra', 'pistache', 'cacahuate'], jitomate: ['tomate'], mani: ['cacahuate']
+  'fruto seco': ['fruto seco', 'nuez', 'almendra', 'pistache', 'cacahuate', 'avellana', 'pinon'], jitomate: ['tomate'], mani: ['cacahuate']
 };
 GRUPO.puerco = GRUPO.cerdo;
+// Trigo y otros cereales con gluten; ante la duda, bloquea de más
+GRUPO.trigo = GRUPO.gluten = ['trigo', 'gluten', 'pan', 'bolillo', 'torta', 'tortilla de harina', 'tortilla integral', 'pasta cocida', 'pasta integral', 'espagueti', 'granola', 'galleta', 'ramen', 'dona', 'cuernito', 'pastel', 'panque', 'pizza', 'hamburguesa sencilla', 'empanizado', 'cuscu', 'semola', 'centeno', 'cebada', 'cerveza', 'salsa de soya', 'teriyaki', 'quesadilla de restaurante', 'burrito de frijol con queso'];
+// La mezcla de frutos secos puede traer cualquiera de ellos
+for (const x of ['nuez', 'almendra', 'pistache', 'cacahuate', 'avellana', 'mani']) GRUPO[x] = [...(GRUPO[x] || [x]), 'mezcla de fruto seco'];
 const raiz = w => w.replace(/ces$/, 'z').replace(/([rnldj])es$/, '$1').replace(/([aeiou])s$/, '$1');
 const palabras = s => (plano(s).match(/[a-z0-9]+/g) || []).map(raiz);
 const clavesDe = termino => { const t = palabras(termino).join(' '); return (GRUPO[t] || [t]).map(x => x.split(' ')); };
 // Busca la palabra completa; ignora "sin mantequilla"
 function menciona(texto, claves) {
   const p = palabras(texto);
-  return claves.some(c => p.some((_, i) => p[i - 1] !== 'sin' && c.every((w, j) => p[i + j] === w)));
+  return claves.some(c => p.some((_, i) => p[i - 1] !== 'sin' && !(c[0] === 'nuez' && p[i + 1] === 'moscada') && c.every((w, j) => p[i + j] === w)));
 }
 // La leche de coco o la bebida de soya no son lácteos, aunque estén en esa categoría
 const VEGETAL = /(bebida|leche|crema) de (coco|soya|almendras?|avena|arroz)/i;
@@ -42,7 +46,7 @@ const lista = a => a.map(x => x.toLowerCase()).join(', ');
 
 function verEvitar() {
   limpiar();
-  const comunes = ['Papaya', 'Atún', 'Toronja', 'Cerdo', 'Pescado', 'Mariscos', 'Lácteos', 'Huevo', 'Cacahuate', 'Nuez'].filter(x => !E.evitar.some(y => palabras(y).join(' ') === palabras(x).join(' ')));
+  const comunes = ['Papaya', 'Atún', 'Toronja', 'Cerdo', 'Pescado', 'Mariscos', 'Lácteos', 'Huevo', 'Trigo', 'Cacahuate', 'Nuez'].filter(x => !E.evitar.some(y => palabras(y).join(' ') === palabras(x).join(' ')));
   const ocultas = t => recetas().filter(r => evitaReceta(r).includes(t)).length;
   vista.innerHTML = `<h1>No puedo comer</h1><p>Las recetas con estos ingredientes no aparecen en Recetas ni en el menú automático, y te aviso si un plato los lleva.</p>
   ${E.evitar.map((t, i) => { const n = ocultas(t); return `<div class="fila"><div>${esc(t)}<br><small class="nota">${n === 1 ? '1 receta oculta' : n + ' recetas ocultas'}</small></div><button class="q liso" data-x="${i}" aria-label="Quitar ${esc(t)}">Quitar</button></div>`; }).join('') || '<p class="nota">Tu lista está vacía.</p>'}
